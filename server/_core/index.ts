@@ -80,15 +80,15 @@ async function startServer() {
   server.listen(port, () => {
     console.log(`[api] server listening on port ${port}`);
 
-    // Keep-alive: auto-ping a cada 4 minutos para evitar hibernação do sandbox
-    const KEEP_ALIVE_INTERVAL = 4 * 60 * 1000; // 4 minutos
+    // Keep-alive: auto-ping a cada 14 minutos para evitar hibernação no Render
+    const KEEP_ALIVE_INTERVAL = 14 * 60 * 1000; // 14 minutos
     setInterval(async () => {
       try {
         const http = await import("http");
-        const req = http.request({ hostname: "localhost", port, path: "/api/health", method: "GET" });
+        const req = http.request({ hostname: "localhost", port, path: "/api/rest/health", method: "GET" });
         req.on("error", () => {}); // silenciar erros
         req.end();
-        console.log(`[keep-alive] ping em ${new Date().toISOString()}`);
+        console.log(`[keep-alive] self-ping em ${new Date().toISOString()}`);
       } catch (_) {}
     }, KEEP_ALIVE_INTERVAL);
   });
