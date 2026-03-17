@@ -80,11 +80,13 @@ export async function getAllUserProjects(userId: number) {
   const userCompanies = await getUserCompanies(userId);
   const companyIds = userCompanies.map((c: typeof userCompanies[0]) => c.id);
   if (companyIds.length === 0) return [];
-  return db
+  const companyMap = new Map(userCompanies.map((c: typeof userCompanies[0]) => [c.id, c.name]));
+  const rows = await db
     .select()
     .from(projects)
     .where(sql`${projects.companyId} IN (${sql.join(companyIds.map((id: number) => sql`${id}`), sql`, `)})`)
     .orderBy(desc(projects.updatedAt));
+  return rows.map((p: typeof rows[0]) => ({ ...p, companyName: companyMap.get(p.companyId) ?? "" }));
 }
 
 export async function createProject(data: InsertProject) {
